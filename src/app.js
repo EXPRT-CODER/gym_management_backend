@@ -18,17 +18,21 @@ const allowedOrigins = (
   .map((origin) => origin.trim())
   .filter(Boolean)
 
+console.log("Allowed CORS origins:", allowedOrigins)
+
 app.use(
   cors({
     origin(origin, callback) {
+      console.log("Request origin:", origin)
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true)
       }
 
       return callback(new Error("Not allowed by CORS"))
     },
-    methods: ["GET", "POST", "PUT", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization"]
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true
   })
 )
 app.use(express.json())
