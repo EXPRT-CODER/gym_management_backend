@@ -1,5 +1,8 @@
 const Photo = require("../models/Photo")
 const { serializePhoto } = require("../utils/serializers")
+const { PRIVILEGED_ROLES } = require("../utils/access")
+
+const canManageAnyPhoto = (user) => PRIVILEGED_ROLES.includes(user?.role)
 
 exports.uploadPhoto = async (req, res) => {
   try {
@@ -7,7 +10,7 @@ exports.uploadPhoto = async (req, res) => {
       uploadedBy: req.user.id
     })
 
-    if (photoCount >= 3 && req.user.role !== "admin") {
+    if (photoCount >= 3 && !canManageAnyPhoto(req.user)) {
       return res.status(400).json({
         success: false,
         message: "Maximum 3 photos allowed"
@@ -59,10 +62,10 @@ exports.deletePhoto = async (req, res) => {
       })
     }
 
-    if (
-      req.user.role !== "admin" &&
-      photo.uploadedBy.toString() !== req.user.id
-    ) {
+    const isAuthorizedRole = canManageAnyPhoto(req.user)
+    const isUploader = photo.uploadedBy.toString() === req.user.id.toString()
+
+    if (!isAuthorizedRole && !isUploader) {
       return res.status(403).json({
         success: false,
         message: "Access denied"
